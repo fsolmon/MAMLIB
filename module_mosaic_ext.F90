@@ -582,9 +582,14 @@ contains
   ! now diagnose MDRH
 !FAB: the salt loop above covers js=1..nsalt only, and jh2so4 (=nsalt+1) is not a salt, so
 !FAB  particles of sulfate without cations (XT=0) had jsalt_dum=0 and were set all_solid
-!FAB  (no electrolyte water, H+=0, pH undefined). Go solid only if there is no H2SO4 either.
+!FAB  (no electrolyte water, H+=0, pH undefined). Stay liquid only for H2SO4 in the excess-sulfate
+!FAB  regime (0 <= XT < 1), which then takes the excess-sulfate branch below. XT comes from the ions
+!FAB  (aer), epercent from the electrolytes, and they can disagree (seen in GEOS-Chem, water-uptake
+!FAB  call): with jsalt_dum = 0 and XT >= 1 or XT < 0 the sulfate-poor/rich branches would read
+!FAB  jsulf_poor/rich(0) (out of bounds, segfault), so all other no-salt cases stay solid (stock).
 !FAB    if(jsalt_dum .eq. 0)then			! no salts or acids are present ! 9/3/2015 RAZ: updated algorithm for jsalt_dum = 0
-    if(jsalt_dum .eq. 0 .and. epercent(jh2so4,jtotal,ibin) .le. ptol_mol_astem)then  !FAB: no salts and no H2SO4
+    if(jsalt_dum .eq. 0 .and. .not. (epercent(jh2so4,jtotal,ibin) .gt. ptol_mol_astem   &
+                                     .and. XT .ge. 0.0 .and. XT .lt. 1.0))then  !FAB: no salts, unless acidic H2SO4
 
        CRH = 0.0
        MDRH(ibin) = 0.0
