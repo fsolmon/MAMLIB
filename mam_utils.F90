@@ -38,6 +38,12 @@ MODULE MAM_UTILS
   ! mass fraction (Wu et al. 2022 MTC_WGT); 0 = base coefficients on all particles (Wu et al. 2025)
   integer,  save :: accom_dust_li2012 = 1
 
+  !FAB: number of amicphys time substeps per MAM call (stock MAM: 1). Each substep runs MOSAIC
+  ! gas-aerosol exchange, rename, nucleation, coagulation and aging over deltat/mam_nsubstep;
+  ! NH3 production is added per substep instead of as one pulse per step (damps NH3 oscillations
+  ! near NH4/SO4 = 2 at long time steps). Overridable from MAM_INIT (&time_input), later Input_Opt
+  integer,  save :: mam_nsubstep = 1
+
   ! Sea-salt alkalinity size-spread closure (box-ssalk, devnotes 11.25.28): while a bin is in MOSAIC
   ! case 1 (CaCO3 > 0) its HNO3/HCl uptake is scaled by f**alk_closure_p, f = 2 CaCO3_ss / (alk_a0_na Na)
   ! = fraction of the emitted sea-salt alkalinity left; CaCO3_ss = CaCO3 x min(1, alk_ca_na Na / Ca).

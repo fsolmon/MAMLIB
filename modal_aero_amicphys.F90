@@ -13,6 +13,7 @@
 ! !USES:
   use precision_mod,   only:  r8 => f8
   use mam_utils,       only:  endrun, iulog, pcols, pver, top_lev => trop_cloud_top_lev
+  use mam_utils,       only:  mam_nsubstep  !FAB: amicphys substeps (default 1 = stock MAM)
   use chem_mods,       only:  gas_pcnst
   use physconst,       only:  pi
   use modal_aero_data, only:  ntot_aspectype, ntot_amode, nsoa, npoa, nbc
@@ -1844,7 +1845,8 @@ main_jsub_loop: &
       dnclusterdt = 0.0_r8
 
 
-      ntsubstep = 1
+!FAB      ntsubstep = 1
+      ntsubstep = max( 1, mam_nsubstep )  !FAB: configurable substeps (default 1)
       dtsubstep = deltat
       if (ntsubstep > 1) dtsubstep = deltat/ntsubstep
 
@@ -2283,7 +2285,8 @@ do_rename_if_block30: &
       dnclusterdt = 0.0_r8
 
 
-      ntsubstep = 1
+!FAB      ntsubstep = 1
+      ntsubstep = max( 1, mam_nsubstep )  !FAB: configurable substeps (default 1)
       dtsubstep = deltat
       if (ntsubstep > 1) dtsubstep = deltat/ntsubstep
 

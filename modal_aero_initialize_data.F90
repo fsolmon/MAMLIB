@@ -1624,7 +1624,8 @@ end do
                 mdo_mambox, mdo_gaschem, mdo_cloudchem, mdo_coldstart, &
                 mdo_gasaerexch, mdo_rename, mdo_newnuc, mdo_coag, &
                 accom_coef_h2so4, accom_coef_hno3, accom_coef_hcl, accom_coef_nh3, accom_dust_li2012, &  !FAB
-                alk_closure_p, alk_a0_na, alk_ca_na
+                alk_closure_p, alk_a0_na, alk_ca_na, &
+                mam_nsubstep  !FAB: amicphys substeps
         use chem_mods, only : adv_mass,imozart
         use wv_saturation, only: qsat, gestbl
         use modal_aero_data
@@ -1658,7 +1659,7 @@ end do
                                     mfdst, mfncl, mfno3, mfnh4, mfco3, mfca, mfcl
       real(r8)  ::          qso2, qh2so4, qsoag,qhno3,qnh3,qhcl
 
-      namelist /time_input/ mam_dt, mam_nstep
+      namelist /time_input/ mam_dt, mam_nstep, mam_nsubstep  !FAB: mam_nsubstep optional (default 1)
       namelist /cntl_input/mdo_mambox, mdo_gaschem, mdo_cloudchem,  mdo_gasaerexch, &
                             mdo_rename, mdo_newnuc, mdo_coag, mdo_coldstart, &
                             accom_coef_h2so4, accom_coef_hno3, accom_coef_hcl, accom_coef_nh3, accom_dust_li2012, &  !FAB
@@ -1706,6 +1707,7 @@ if (masterproc) then
    write(*,'(a,4f8.4,a,i2)') ' MAM_INIT: accom h2so4/hno3/hcl/nh3 =', accom_coef_h2so4, accom_coef_hno3, &
         accom_coef_hcl, accom_coef_nh3, '  accom_dust_li2012 =', accom_dust_li2012
    write(*,'(a,3es11.3)') ' MAM_INIT: alkalinity closure p, a0_na, ca_na =', alk_closure_p, alk_a0_na, alk_ca_na
+   write(*,'(a,i4)') ' MAM_INIT: amicphys substeps mam_nsubstep =', mam_nsubstep  !FAB
 end if
 !
 if (mdo_coldstart < 1) then
