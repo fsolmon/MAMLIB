@@ -489,7 +489,8 @@ contains
          nrxn_aer_ll, MDRH_T_NUM, jsulf_poor_NUM, jsulf_rich_NUM,                         &!Parameters
          ptol_mol_astem,  mhyst_force_lo,  mhyst_force_up,                               &!Input
          jcacl2, jcano3, mhyst_method, ioin_a, ibc_a, imom_a, jcaco3, jcaso4,                     & !TBD
-         mosaic_vars_aa_type
+         mosaic_vars_aa_type, &
+         jh2so4  !FAB: needed to detect pure H2SO4 particles (see below)
 
     use module_mosaic_support, only: mosaic_err_mess
 
@@ -579,7 +580,11 @@ contains
     endif
 
   ! now diagnose MDRH
-    if(jsalt_dum .eq. 0)then			! no salts or acids are present ! 9/3/2015 RAZ: updated algorithm for jsalt_dum = 0
+!FAB: the salt loop above covers js=1..nsalt only, and jh2so4 (=nsalt+1) is not a salt, so
+!FAB  particles of sulfate without cations (XT=0) had jsalt_dum=0 and were set all_solid
+!FAB  (no electrolyte water, H+=0, pH undefined). Go solid only if there is no H2SO4 either.
+!FAB    if(jsalt_dum .eq. 0)then			! no salts or acids are present ! 9/3/2015 RAZ: updated algorithm for jsalt_dum = 0
+    if(jsalt_dum .eq. 0 .and. epercent(jh2so4,jtotal,ibin) .le. ptol_mol_astem)then  !FAB: no salts and no H2SO4
 
        CRH = 0.0
        MDRH(ibin) = 0.0
@@ -591,7 +596,8 @@ contains
         electrolyte,aer,kappa_nonelectro,num_a,mass_dry_a,mass_soluble_a,aH2O,molality0)
        return
 
-    elseif(XT .lt. 1. .and. XT .gt. 0.0)then  	! excess sulfate, always liquid, MDRH=0.0
+!FAB    elseif(XT .lt. 1. .and. XT .gt. 0.0)then  	! excess sulfate, always liquid, MDRH=0.0
+    elseif(XT .lt. 1. .and. XT .ge. 0.0)then  	! excess sulfate, always liquid, MDRH=0.0 !FAB: .ge. to include pure H2SO4 (XT=0)
        MDRH(ibin) = 0.0
     elseif(XT .ge. 2.0 .or. XT .lt. 0.0)then  	! sulfate poor
        j_index = jsulf_poor(jsalt_dum)          ! 9/3/2015 RAZ
