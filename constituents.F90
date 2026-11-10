@@ -21,7 +21,7 @@
 !A consistency test has also been added in modal_aero_initialize (inspired from box model).  
 
 #if ( ( defined MODAL_AERO_4MODE_MOM ) && ( defined RAIN_EVAP_TO_COARSE_AERO ) && ( defined MOSAIC_SPECIES ) )
-      integer, parameter :: pcnst = 54 
+      integer, parameter :: pcnst = 58   !FAB 54 + br_a1, i_a1, br_a3, i_a3 (halide passengers)
 #elif ( defined MODAL_AERO_4MODE )
       integer, parameter :: pcnst = 28
 #endif

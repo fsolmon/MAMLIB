@@ -107,7 +107,8 @@
 #elif ( ( defined MODAL_AERO_4MODE_MOM ) && ( defined MOSAIC_SPECIES ) )
   integer, parameter :: max_gas = nsoa + 4
   ! the +9 in max_aer are dst, ncl, so4, mom, nh4, no3, cl, ca, co3
-  integer, parameter :: max_aer = nsoa + npoa + nbc + 9  
+  ! FAB +2: halide passengers br, i (no gas partner, not passed to MOSAIC)
+  integer, parameter :: max_aer = nsoa + npoa + nbc + 9 + 2
 #elif ( defined MODAL_AERO_4MODE_MOM )
   integer, parameter :: max_gas = nsoa + 1
   ! the +4 in max_aer are dst, ncl, so4, mom
@@ -175,7 +176,8 @@
   ! FAB made public for cold start
   integer, public :: iaer_bc, iaer_dst, iaer_ncl, iaer_nh4, iaer_pom, iaer_soa, iaer_so4, &
              iaer_mpoly, iaer_mprot, iaer_mlip, iaer_mhum, iaer_mproc, iaer_mom, &
-             iaer_no3, iaer_cl, iaer_ca, iaer_co3
+             iaer_no3, iaer_cl, iaer_ca, iaer_co3, &
+             iaer_br, iaer_i   !FAB halide passengers
   integer :: i_agepair_pca, i_agepair_macc, i_agepair_mait
   integer :: lmap_gas(max_gas)
   integer :: lmap_aer(max_aer,max_mode), lmapbb_aer(max_aer,max_mode), &
@@ -5381,6 +5383,7 @@ dr_so4_monolayers_pcage = n_so4_monolayers_pcage * 4.76e-10
       iaer_pom = 0 ; iaer_soa = 0 
       iaer_so4 = 0
       iaer_no3 = 0 ; iaer_cl  = 0 
+      iaer_br  = 0 ; iaer_i   = 0   !FAB
       iaer_ca  = 0 ; iaer_co3 = 0 
       iaer_mpoly = 0 ; iaer_mprot = 0 
       iaer_mlip  = 0 ; iaer_mhum = 0 
@@ -5448,6 +5451,18 @@ dr_so4_monolayers_pcage = n_so4_monolayers_pcage * 4.76e-10
       name_aerpfx(naer) = 'cl'
       igas_hcl = ngas
       iaer_cl = naer
+#endif
+#if ( ( defined MODAL_AERO_4MODE_MOM ) && ( defined MOSAIC_SPECIES ) )
+      ! FAB halide passengers (devnotes 11.27): aerosol-only species, no gas partner and no
+      ! MOSAIC index (the aer() copy-in/out maps species explicitly, so MOSAIC never sees
+      ! them). They follow their host mode through coagulation, rename, activation/resuspension
+      ! and removal via the generic naer loops; not an aging (coating) species.
+      naer = naer + 1
+      name_aerpfx(naer) = 'br'
+      iaer_br = naer
+      naer = naer + 1
+      name_aerpfx(naer) = 'i'
+      iaer_i = naer
 #endif
 
       iaer_pom = naer + 1

@@ -92,17 +92,20 @@ contains
             'pom_a1  ', 'soa_a1  ', 'bc_a1   ', &
             'dst_a1  ', 'ncl_a1  ', 'mom_a1  ', &
             'nh4_a1  ', 'no3_a1  ', 'ca_a1   ', &
-            'co3_a1  ', 'cl_a1   ' /)
+            'co3_a1  ', 'cl_a1   ', &
+            'br_a1   ', 'i_a1    ' /)   !FAB halide passengers
        xname_massptrcw(:nspec_amode(1),1) = (/ 'so4_c1  ', &
             'pom_c1  ', 'soa_c1  ', 'bc_c1   ', &
             'dst_c1  ', 'ncl_c1  ', 'mom_c1  ', &
             'nh4_c1  ', 'no3_c1  ', 'ca_c1   ', &
-            'co3_c1  ', 'cl_c1   ' /)
+            'co3_c1  ', 'cl_c1   ', &
+            'br_c1   ', 'i_c1    ' /)
        xname_spectype(:nspec_amode(1),1)  = (/ 'sulfate   ', &
             'p-organic ', 's-organic ', 'black-c   ', &
             'dust      ', 'seasalt   ', 'm-organic ', &
             'ammonium  ', 'nitrate   ', 'calcium   ', &
-            'carbonate ', 'chloride  ' /)
+            'carbonate ', 'chloride  ', &
+            'bromide   ', 'iodide    ' /)
 #elif ( defined MODAL_AERO_4MODE_MOM )
        xname_massptr(:nspec_amode(1),1)   = (/ 'so4_a1  ', &
             'pom_a1  ', 'soa_a1  ', 'bc_a1   ', &
@@ -203,15 +206,18 @@ contains
        xname_massptr(:nspec_amode(3),3)   = (/ 'dst_a3  ', 'ncl_a3  ', 'so4_a3  ', &
                                                'bc_a3   ', 'pom_a3  ', 'soa_a3  ', &
                                                'mom_a3  ', 'nh4_a3  ', 'no3_a3  ', &
-                                               'ca_a3   ', 'co3_a3  ', 'cl_a3   ' /)
+                                               'ca_a3   ', 'co3_a3  ', 'cl_a3   ', &
+                                               'br_a3   ', 'i_a3    ' /)   !FAB halide passengers
        xname_massptrcw(:nspec_amode(3),3) = (/ 'dst_c3  ', 'ncl_c3  ', 'so4_c3  ', &
                                                'bc_c3   ', 'pom_c3  ', 'soa_c3  ', &
                                                'mom_c3  ', 'nh4_c3  ', 'no3_c3  ', &
-                                               'ca_c3   ', 'co3_c3  ', 'cl_c3   ' /)
+                                               'ca_c3   ', 'co3_c3  ', 'cl_c3   ', &
+                                               'br_c3   ', 'i_c3    ' /)
        xname_spectype(:nspec_amode(3),3)  = (/ 'dust      ', 'seasalt   ', 'sulfate   ', &
                                                'black-c   ', 'p-organic ', 's-organic ', &
                                                'm-organic ', 'ammonium  ', 'nitrate   ', &
-                                               'calcium   ', 'carbonate ', 'chloride  ' /)
+                                               'calcium   ', 'carbonate ', 'chloride  ', &
+                                               'bromide   ', 'iodide    ' /)
 #elif ( ( defined MODAL_AERO_4MODE_MOM ) && ( defined RAIN_EVAP_TO_COARSE_AERO ) )
        xname_massptr(:nspec_amode(3),3)   = (/ 'dst_a3  ', 'ncl_a3  ', 'so4_a3  ', &
                                                'bc_a3   ', 'pom_a3  ', 'soa_a3  ', &
@@ -1406,7 +1412,7 @@ end if
 !#elif ( ( defined MODAL_AERO_4MODE_MOM ) && ( defined RAIN_EVAP_TO_COARSE_AERO ) ) 
 !      n = 35 FAB j teste confing ming
 #elif ( ( defined MODAL_AERO_4MODE_MOM ) && ( defined RAIN_EVAP_TO_COARSE_AERO ) && ( defined MOSAIC_SPECIES ) ) 
-      n = 54 
+      n = 58   !FAB 54 + halide passengers br_a1, i_a1, br_a3, i_a3 (= pcnst in constituents.F90)
 #elif ( defined MODAL_AERO_4MODE_MOM ) 
       n = 31
 #elif ( defined MODAL_AERO_4MODE ) 
@@ -1432,13 +1438,15 @@ solsym(:l) = &
          'HNO3          ', 'HCL           ', 'SOAG          ',                   & 
          'so4_a1        ', 'pom_a1        ', 'soa_a1        ', 'bc_a1         ', 'dst_a1        ', &
          'ncl_a1        ', 'mom_a1        ', 'nh4_a1        ', 'no3_a1        ', 'ca_a1         ', &
-         'co3_a1        ', 'cl_a1         ', 'num_a1        ', 'so4_a2        ', 'soa_a2        ', &
+         'co3_a1        ', 'cl_a1         ', 'br_a1         ', 'i_a1          ', &
+         'num_a1        ', 'so4_a2        ', 'soa_a2        ', &
          'dst_a2        ', &
          'ncl_a2        ', 'mom_a2        ', 'nh4_a2        ', 'no3_a2        ', 'ca_a2         ', &
          'co3_a2        ', 'cl_a2         ', 'num_a2        ', 'dst_a3        ', 'ncl_a3        ', &
          'so4_a3        ', &
          'bc_a3         ', 'pom_a3        ', 'soa_a3        ', 'mom_a3        ', 'nh4_a3        ', &
-         'no3_a3        ', 'ca_a3         ', 'co3_a3        ', 'cl_a3         ', 'num_a3        ', &
+         'no3_a3        ', 'ca_a3         ', 'co3_a3        ', 'cl_a3         ', &
+         'br_a3         ', 'i_a3          ', 'num_a3        ', &
          'pom_a4        ', &
          'bc_a4         ', 'mom_a4        ', 'num_a4        '/)
 adv_mass(:l) = -999._r8
@@ -1463,6 +1471,8 @@ do s = 1, l
    if (solsym(s)(1:3) == 'dst') adv_mass(s) = 135.064039_r8
    if (solsym(s)(1:3) == 'ncl') adv_mass(s) = 22.9897667_r8 !! if def mosaic eqv Na!! 
    if (solsym(s)(1:2) == 'cl') adv_mass(s) =  35.4527000_r8
+   if (solsym(s)(1:3) == 'br_') adv_mass(s) = 79.9040000_r8   !FAB halide passengers
+   if (solsym(s)(1:2) == 'i_')  adv_mass(s) = 126.904470_r8
    if (solsym(s)(1:3) == 'mom') adv_mass(s) = 150._r8
 
    if (solsym(s)(1:3) == 'num') adv_mass(s) = 1._r8
@@ -1656,7 +1666,8 @@ end do
       integer  :: mam_dt, mam_nstep
       real(r8) :: temp, press, RH_CLEA,mtmin,mtmax,mrhmin,mrhmax
       real(r8),  dimension(:), allocatable  :: masstot, mfso4, mfpom, mfsoa, mfbc, &
-                                    mfdst, mfncl, mfno3, mfnh4, mfco3, mfca, mfcl
+                                    mfdst, mfncl, mfno3, mfnh4, mfco3, mfca, mfcl, &
+                                    mfbr, mfi   !FAB halide passengers (optional, default 0)
       real(r8)  ::          qso2, qh2so4, qsoag,qhno3,qnh3,qhcl
 
       namelist /time_input/ mam_dt, mam_nstep, mam_nsubstep  !FAB: mam_nsubstep optional (default 1)
@@ -1669,7 +1680,7 @@ end do
       ! start from masstot/mf* and the mode's default size distribution (see below)
       namelist /chem_input/ qso2, qh2so4, qsoag, qhno3, qnh3, qhcl, &
                           masstot, mfso4, mfpom, mfsoa, mfbc, mfdst, &
-                          mfncl, mfno3, mfnh4, mfco3, mfca, mfcl
+                          mfncl, mfno3, mfnh4, mfco3, mfca, mfcl, mfbr, mfi
 
 
 
@@ -1695,6 +1706,8 @@ allocate(mfnh4(ntot_amode))
 allocate(mfco3(ntot_amode))
 allocate(mfca(ntot_amode))
 allocate(mfcl(ntot_amode))
+allocate(mfbr(ntot_amode)); mfbr = 0.0_r8   !FAB optional namelist inputs
+allocate(mfi(ntot_amode));  mfi  = 0.0_r8
 
 
 open (UNIT = 101, FILE = 'namelist', STATUS = 'OLD')
@@ -1785,6 +1798,12 @@ end if
                if (lptr_co3_a_amode(n)  > 0) q(i,k,lptr_co3_a_amode(n))  = tmpmass * mfco3(n)
                if (lptr_ca_a_amode(n)   > 0) q(i,k,lptr_ca_a_amode(n))   = tmpmass * mfca(n)
                if (lptr_cl_a_amode(n)   > 0) q(i,k,lptr_cl_a_amode(n))   = tmpmass * mfcl(n)
+               !FAB halide passengers: no lptr_* pointer, found by species type
+               do l1 = 1, nspec_amode(n)
+                  la = lmassptr_amode(l1,n)
+                  if (specname_amode(lspectype_amode(l1,n)) == 'bromide   ') q(i,k,la) = tmpmass * mfbr(n)
+                  if (specname_amode(lspectype_amode(l1,n)) == 'iodide    ') q(i,k,la) = tmpmass * mfi(n)
+               end do
 
                ! dry volume mixrat = sum_over_components{ component_mass_mixrat / density }
                ! (same formula calcsize uses internally)
@@ -1814,6 +1833,8 @@ deallocate(mfnh4)
 deallocate(mfco3)
 deallocate(mfca)
 deallocate(mfcl)
+deallocate(mfbr)
+deallocate(mfi)
 
         END SUBROUTINE MAM_cold_start
 

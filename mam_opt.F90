@@ -343,7 +343,7 @@ subroutine get_species_refind(spectype, refind_sw, refind_lw)
          ispec_surrogate = iopocphi
       CASE ('dust', 'calcium', 'carbonate')
          ispec_surrogate = iopdust
-      CASE ('seasalt', 'chloride')
+      CASE ('seasalt', 'chloride', 'bromide', 'iodide')   !FAB halide passengers = sea salt
          ispec_surrogate = iopsslt
       CASE DEFAULT
          write(*,*) 'ERROR: Unknown species type: ', trim(spectype)
@@ -1559,7 +1559,8 @@ do m = 1, nmodes
             end if
 
 #if ( defined MOSAIC_SPECIES )
-            if ((trim(spectype) == 'seasalt') .or. (trim(spectype) == 'chloride')) then
+            if ((trim(spectype) == 'seasalt') .or. (trim(spectype) == 'chloride') .or. &
+                (trim(spectype) == 'bromide') .or. (trim(spectype) == 'iodide')) then   !FAB
                do i = 1, ncol
                   scatseasalt(i)  = scatseasalt(i) + vol(i)*specrefr
                   absseasalt(i)   = absseasalt(i) - vol(i)*specrefi
@@ -2032,7 +2033,7 @@ do m = 1, nmodes
                ispec_lw = iopocphi
             case ('dust', 'calcium', 'carbonate')
                ispec_lw = iopdust
-            case ('seasalt', 'chloride')
+            case ('seasalt', 'chloride', 'bromide', 'iodide')   !FAB
                ispec_lw = iopsslt
             case default
                write(*,*) 'mam_aero_lw: unknown spectype ', trim(spectype), ' — skipping'
@@ -2099,7 +2100,7 @@ do m = 1, nmodes
                   case ('dust', 'calcium', 'carbonate')
                      mamoptdiag(m)%vext_lw_dust(i,k,ilw) = &
                         mamoptdiag(m)%vext_lw_dust(i,k,ilw) + abs_lw_interp * specmmr(i,k)
-                  case ('seasalt', 'chloride')
+                  case ('seasalt', 'chloride', 'bromide', 'iodide')   !FAB
                      mamoptdiag(m)%vext_lw_seasalt(i,k,ilw) = &
                         mamoptdiag(m)%vext_lw_seasalt(i,k,ilw) + abs_lw_interp * specmmr(i,k)
 #else

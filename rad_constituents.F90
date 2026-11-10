@@ -103,12 +103,12 @@
                      1.160_r8, 0.068_r8, 0.100_r8    /
 
 #elif ( ( defined MODAL_AERO_4MODE_MOM ) && ( defined MOSAIC_SPECIES ) )
-      integer, parameter :: nspecs=12
+      integer, parameter :: nspecs=14   !FAB +bromide, iodide (halide passengers, sea-salt properties)
                   
       integer :: mode_idx_rc(nspecs) = &
-                 (/ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 /)
+                 (/ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 /)
       integer :: spec_idx_rc(nspecs) = &
-                 (/ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 /)
+                 (/ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 /)
       character(len=16) :: specname_amode_rc(nspecs) = &
                           (/  'sulfate         ', &
                               'ammonium        ', &
@@ -121,18 +121,22 @@
                               'chloride        ', &
                               'calcium         ', &
                               'carbonate       ', &
-                              'm-organic       '  /)
+                              'm-organic       ', &
+                              'bromide         ', &
+                              'iodide          '  /)
 
       real(r8) :: specdens_amode_rc(nspecs) = &
                   (/ 1770.0_r8, 1770.0_r8, 1770.0_r8, &
                      1000.0_r8, 1000.0_r8, 1700.0_r8, &
                      1900.0_r8, 2600.0_r8, 1900.0_r8, &
-                     2600.0_r8, 2600.0_r8, 1601.0_r8   /)
+                     2600.0_r8, 2600.0_r8, 1601.0_r8, &
+                     1900.0_r8, 1900.0_r8              /)
       real(r8) :: spechygro_rc(nspecs) = &
                   (/ 0.507_r8, 0.507_r8, 0.507_r8,   &
                      0.010_r8, 0.140_r8, 1.0e-10_r8, &
                      1.160_r8, 0.068_r8, 1.160_r8,   &
-                     0.068_r8, 0.068_r8, 0.100_r8    /)
+                     0.068_r8, 0.068_r8, 0.100_r8,   &
+                     1.160_r8, 1.160_r8              /)
 
 #else
       integer, parameter :: nspecs=8
